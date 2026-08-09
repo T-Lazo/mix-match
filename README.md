@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mixmatch
 
-## Getting Started
+Find tracks that actually mix together.
 
-First, run the development server:
+Give it a song. Mixmatch reads that song's tempo and musical key straight from
+the audio, finds other tracks in the same lane at a compatible tempo, and
+suggests which settings to pick in Spotify's **Edit transition** panel —
+Volume, EQ, Filter and Effects — with the reasoning behind each suggestion.
+
+Works for any genre. Nothing is hardcoded: tempo, key and genre all come from
+whatever track you start with.
+
+No API keys required.
+
+## Requirements
+
+- Node.js 20+
+- `ffmpeg` on your PATH — used to decode audio for key detection
+
+```bash
+brew install ffmpeg
+```
+
+## Getting it running
+
+```bash
+npm install
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Using it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Search for the track you're mixing **out of**.
+2. Pick it. Mixmatch analyses its preview and detects the BPM and Camelot key.
+3. Browse the ranked matches — each is scored on tempo and key compatibility.
+4. Open any match to see its transition recipe and why it works.
 
-## Learn More
+Two optional controls:
 
-To learn more about Next.js, take a look at the following resources:
+- **Tempo window** — how far from your BPM to search. Past ±6% the pitch shift
+  starts to colour vocals.
+- **Deep scan** — Deezer has no tempo for about half its catalogue, so those
+  tracks are invisible by default. This analyses their audio to recover them.
+  Noticeably more results, noticeably slower.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+If the detected key ever looks wrong, type the Camelot code Spotify displays
+into the seed key field to override it.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Where the data comes from
 
-## Deploy on Vercel
+Spotify deprecated its `/audio-features` endpoint for new apps in November 2024,
+so none of this comes from Spotify.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Deezer** — search, artwork, previews, popularity, tempo, and the
+  related-artist graph used for genre matching. Keyless.
+- **Local analysis** — musical key, and tempo where Deezer has none. Runs
+  ffmpeg + [essentia.js](https://mtg.github.io/essentia.js/) over the 30-second
+  preview. Cached in `.cache/analysis.json`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Note on licensing
+
+essentia.js is AGPLv3. Fine for local use; if you deploy this publicly, that
+licence requires you to offer the source.
