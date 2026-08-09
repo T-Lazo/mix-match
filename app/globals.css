@@ -1,26 +1,246 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ==========================================================================
+   Design tokens
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+   Colour, material and type scales follow Apple's approach: the system font
+   (which already ships optical sizing and tracking tables), translucent
+   materials for chrome, and hierarchy built from weight + size + leading as a
+   set rather than size alone.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces, back to front */
+  --bg: #f2f2f7;
+  --bg-elevated: #ffffff;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-strong: rgba(255, 255, 255, 0.86);
+  --surface-sunken: rgba(120, 120, 128, 0.08);
+
+  /* Text — vibrancy: higher contrast over translucent material, never flat grey */
+  --text: #1c1c1e;
+  --text-secondary: rgba(60, 60, 67, 0.72);
+  --text-tertiary: rgba(60, 60, 67, 0.5);
+
+  --separator: rgba(60, 60, 67, 0.16);
+  --hairline: rgba(60, 60, 67, 0.1);
+
+  /* Accents — verdict scale, tuned to stay legible on both schemes */
+  --accent: #0a84ff;
+  --good: #34c759;
+  --ok: #30b0c7;
+  --warn: #ff9f0a;
+  --risk: #ff6b35;
+  --bad: #ff453a;
+
+  /* Channel colours, mirroring Spotify's transition editor legend */
+  --ch-volume: #4aa3ff;
+  --ch-eq: #f5c542;
+  --ch-filter: #e879f9;
+  --ch-fx: #e8e8ed;
+
+  /* Control knobs stay white in both schemes, as on iOS — a knob tinted to the
+     surface behind it disappears in dark mode. */
+  --thumb: #ffffff;
+
+  --blur-chrome: 20px;
+  --blur-sheet: 30px;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-sheet: 0 8px 40px rgba(0, 0, 0, 0.16);
+
+  --radius-card: 14px;
+  --radius-sheet: 20px;
+  --radius-control: 10px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #000000;
+    --bg-elevated: #1c1c1e;
+    --surface: rgba(28, 28, 30, 0.72);
+    --surface-strong: rgba(28, 28, 30, 0.9);
+    --surface-sunken: rgba(120, 120, 128, 0.18);
+
+    --text: #f5f5f7;
+    --text-secondary: rgba(235, 235, 245, 0.68);
+    --text-tertiary: rgba(235, 235, 245, 0.44);
+
+    --separator: rgba(84, 84, 88, 0.6);
+    --hairline: rgba(84, 84, 88, 0.4);
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
+    --shadow-sheet: 0 8px 40px rgba(0, 0, 0, 0.6);
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-accent: var(--accent);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "Segoe UI",
+    Roboto, sans-serif;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+html {
+  /* Layout scales with the user's text size — spacing is in rem throughout. */
+  font: 100% / 1.5 var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  overscroll-behavior-y: none;
+}
+
+/* Tracking is size-specific: large text reads too loose, small text too tight. */
+.t-display {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.021em;
+  font-weight: 700;
+}
+
+.t-title {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  letter-spacing: -0.011em;
+  font-weight: 600;
+}
+
+.t-body {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: -0.003em;
+}
+
+.t-caption {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--text-secondary);
+}
+
+.t-micro {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  /* Small text wants slightly positive tracking for legibility. */
+  letter-spacing: 0.014em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Materials
+
+   Translucent layers that let content scroll underneath. Weight encodes
+   hierarchy: heavier material separates structural regions, lighter draws
+   attention to interactive elements. Never stack two light materials.
+   ========================================================================== */
+
+.material-chrome {
+  background: var(--surface);
+  backdrop-filter: blur(var(--blur-chrome)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--blur-chrome)) saturate(180%);
+}
+
+.material-sheet {
+  background: var(--surface-strong);
+  backdrop-filter: blur(var(--blur-sheet)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--blur-sheet)) saturate(180%);
+  box-shadow: var(--shadow-sheet);
+}
+
+.card {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* A fade where content meets floating chrome, instead of a hard 1px divider. */
+.scroll-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg), transparent);
+}
+
+/* ==========================================================================
+   Interaction
+
+   Feedback lives on the press and is instant. Anything gesture-driven is
+   animated with springs in JS, not with CSS transitions, so it stays
+   interruptible.
+   ========================================================================== */
+
+.pressable {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input[type="text"],
+input[type="search"] {
+  font: inherit;
+  color: inherit;
+}
+
+/* ==========================================================================
+   Accessibility preferences
+
+   Reduced motion means a gentler equivalent, not the absence of feedback.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .material-chrome,
+  .material-sheet {
+    background: var(--bg-elevated);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --text-secondary: var(--text);
+    --separator: currentColor;
+  }
+
+  .card,
+  .material-chrome,
+  .material-sheet {
+    border: 1px solid var(--separator);
+  }
 }
