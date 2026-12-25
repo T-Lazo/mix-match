@@ -62,7 +62,10 @@ so none of this comes from Spotify.
   ffmpeg + [essentia.js](https://mtg.github.io/essentia.js/) over the 30-second
   preview. Cached in `.cache/analysis.json`.
 
-## Note on licensing
+## Licence
 
-essentia.js is AGPLv3. Fine for local use; if you deploy this publicly, that
-licence requires you to offer the source.
+The code in this repo is under the [MIT licence](LICENSE).
+
+It depends on essentia.js, which is AGPLv3. Fine for local use; if you deploy
+the app publicly, that licence requires you to offer the source of the whole
+app, including your own changes.
